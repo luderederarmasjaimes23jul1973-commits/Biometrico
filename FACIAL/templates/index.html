@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Face SDK Test UI</title>
+    <style>
+      body { font-family: sans-serif; margin: 40px; }
+      .card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; max-width: 600px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Compare Two Faces</h2>
+      <form id="form" enctype="multipart/form-data">
+        <div>
+          <label>Image 1</label><br>
+          <input type="file" name="image1" required>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Image 2</label><br>
+          <input type="file" name="image2" required>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit">Compare</button>
+        </div>
+      </form>
+
+      <div id="result" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Register Face</h2>
+      <form id="registerForm" enctype="multipart/form-data">
+        <div>
+          <label>Name</label><br>
+          <input type="text" name="name" required>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Image</label><br>
+          <input type="file" name="image" required>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit">Register</button>
+        </div>
+      </form>
+      <div id="registerResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Validate Face</h2>
+      <form id="validateForm" enctype="multipart/form-data">
+        <div>
+          <label>Name</label><br>
+          <input type="text" name="name" required>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Image</label><br>
+          <input type="file" name="image" required>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit">Validate</button>
+        </div>
+      </form>
+      <div id="validateResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Metrics</h2>
+      <pre id="metrics" style="white-space:pre-wrap;">Loading...</pre>
+    </div>
+
+    <script>
+      const form = document.getElementById('form');
+      const result = document.getElementById('result');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        result.textContent = 'Uploading...';
+        const fd = new FormData(form);
+        try {
+          const res = await fetch('/compare', { method: 'POST', body: fd });
+          const j = await res.json();
+          if (res.ok) {
+            result.textContent = 'Match score: ' + j.score;
+            loadMetrics();
+          } else {
+            result.textContent = 'Error: ' + (j.error || res.statusText);
+          }
+        } catch (err) {
+          result.textContent = 'Request failed: ' + err;
+        }
+      });
+
+      const registerForm = document.getElementById('registerForm');
+      const registerResult = document.getElementById('registerResult');
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        registerResult.textContent = 'Uploading...';
+        const fd = new FormData(registerForm);
+        try {
+          const res = await fetch('/register', { method: 'POST', body: fd });
+          const j = await res.json();
+          if (res.ok) {
+            registerResult.textContent = 'Registered';
+            loadMetrics();
+          } else {
+            registerResult.textContent = 'Error: ' + (j.error || res.statusText);
+          }
+        } catch (err) {
+          registerResult.textContent = 'Request failed: ' + err;
+        }
+      });
+
+      const validateForm = document.getElementById('validateForm');
+      const validateResult = document.getElementById('validateResult');
+      validateForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        validateResult.textContent = 'Uploading...';
+        const fd = new FormData(validateForm);
+        try {
+          const res = await fetch('/validate', { method: 'POST', body: fd });
+          const j = await res.json();
+          if (res.ok) {
+            validateResult.textContent = 'Score: ' + j.score;
+            loadMetrics();
+          } else {
+            validateResult.textContent = 'Error: ' + (j.error || res.statusText);
+          }
+        } catch (err) {
+          validateResult.textContent = 'Request failed: ' + err;
+        }
+      });
+
+      async function loadMetrics(){
+        try{
+          const r = await fetch('/metrics');
+          const j = await r.json();
+          document.getElementById('metrics').textContent = JSON.stringify(j, null, 2);
+        }catch(e){
+          document.getElementById('metrics').textContent = 'Failed to load metrics';
+        }
+      }
+
+      loadMetrics();
+    </script>
+  </body>
+</html>

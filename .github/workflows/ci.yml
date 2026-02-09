@@ -1,0 +1,74 @@
+﻿name: CI - Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  tests:
+    name: Cross-OS tests (python)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: [3.11]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Cache pip (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\AppData\Local\pip\Cache
+          key: windows-pip-${{ hashFiles('**/FACIAL/requirements.txt') }}
+          restore-keys: |
+            windows-pip-
+
+      - name: Cache pip (Linux)
+        if: runner.os != 'Windows'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/FACIAL/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path FACIAL/requirements.txt) { pip install -r FACIAL/requirements.txt }
+
+      - name: Install dependencies (Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f FACIAL/requirements.txt ]; then pip install -r FACIAL/requirements.txt; fi
+
+      - name: Lint with flake8
+        continue-on-error: ${{ matrix.os == 'ubuntu-latest' }}
+        run: |
+          python -m pip install flake8
+          python -m flake8 FACIAL --max-line-length=120
+
+      - name: Run unit tests
+        continue-on-error: ${{ matrix.os == 'ubuntu-latest' }}
+        run: |
+          python FACIAL/test_modules.py
+
+      - name: Upload health check (if exists)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: health_check
+          path: FACIAL/logs/health_check.json

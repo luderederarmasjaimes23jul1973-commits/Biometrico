@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prueba de Cámara</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f0f0f0; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        video { width: 100%; border: 2px solid #333; border-radius: 4px; margin: 10px 0; }
+        button { padding: 10px 20px; font-size: 16px; margin: 5px; cursor: pointer; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #007bff; }
+        .error { border-left-color: #dc3545; color: #dc3545; }
+        .success { border-left-color: #28a745; color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Prueba de Acceso a Cámara</h1>
+        <video id="video" autoplay playsinline muted></video>
+        <div>
+            <button onclick="startCamera()">Iniciar Cámara</button>
+            <button onclick="stopCamera()">Detener Cámara</button>
+            <button onclick="capturePhoto()">Capturar Foto</button>
+        </div>
+        <div id="logs"></div>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <img id="photo" style="width: 100%; margin-top: 10px;" />
+    </div>
+
+    <script>
+        let mediaStream = null;
+
+        function log(msg, type = 'log') {
+            const logsDiv = document.getElementById('logs');
+            const logDiv = document.createElement('div');
+            logDiv.className = 'log ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+            logDiv.textContent = msg;
+            logsDiv.appendChild(logDiv);
+            console.log(msg);
+        }
+
+        async function startCamera() {
+            try {
+                log('Solicitando acceso a cámara...', 'log');
+                
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                
+                log('✅ Permiso otorgado', 'success');
+                
+                const video = document.getElementById('video');
+                video.srcObject = mediaStream;
+                
+                video.onloadedmetadata = () => {
+                    log(`✅ Video en vivo: ${video.videoWidth}x${video.videoHeight}`, 'success');
+                    log('Cámara FUNCIONANDO correctamente', 'success');
+                };
+                
+                video.onerror = (e) => {
+                    log('❌ Error en video: ' + e, 'error');
+                };
+                
+            } catch (error) {
+                if (error.name === 'NotAllowedError') {
+                    log('❌ Permiso DENEGADO. Habilite cámara en navegador', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    log('❌ NO se encontró cámara', 'error');
+                } else {
+                    log('❌ Error: ' + error.message, 'error');
+                }
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                log('⏹️  Cámara detenida', 'log');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            
+            if (video.readyState !== video.HAVE_ENOUGH_DATA) {
+                log('⚠️  Video aún no está listo', 'error');
+                return;
+            }
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            const imageData = canvas.toDataURL('image/jpeg', 0.95);
+            document.getElementById('photo').src = imageData;
+            
+            log(`✅ Foto capturada (${canvas.width}x${canvas.height})`, 'success');
+        }
+
+        // Iniciar automáticamente
+        log('Página cargada. Pulse "Iniciar Cámara"', 'log');
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "LUDER": {
+    "name": "LUDER",
+    "image_path": "data/faces/LUDER.jpg",
+    "registered_date": "2026-02-08T10:41:37.613337",
+    "status": "registered"
+  },
+  "LUDER1": {
+    "name": "LUDER1",
+    "image_path": "data/faces/LUDER1.jpg",
+    "registered_date": "2026-02-08T11:07:17.925160",
+    "status": "registered"
+  },
+  "TestUser": {
+    "name": "TestUser",
+    "template": "ZGZ0AAAEAAEBAAEECwAAAAKAAfAXqgXHH/Dy30A3Adn94vkrQO/+JBbRBhXwDvAI3hoaIAxFAf7k3fkF5+34DRUruxUZ38ED6OjTNA38BBcqFwISTMriAPn0yugbANAx0z7s7cj54CvRCQXyIgLlH9ooyS/1H+gP5zIuOZkWv1MM+vn9TQGsISvyG+Mr/vpv59wYBAQJAAAABYABAxQE6NTv+O4BEv3e9dH8A+kYCiYIHAEDyt70CRDx/OcRGcsRIeEFP/0j0xr/DA8gDQj3FODo7P3m9/D62QUpFekP4CEb1dr69ykBExsEDAYMAd34wAEBGw85yfTc3AAt9jnRy/buBLEi2CYVyxjz9e4TGAMCGM4U8xn73wAp8r4=",
+    "registered_date": "2026-02-08T18:11:31.230984",
+    "template_size": 284
+  }
+}

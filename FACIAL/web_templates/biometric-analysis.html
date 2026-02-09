@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Biométrico Facial</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Segoe UI, sans-serif; background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%); min-height: 100vh; color: #e0e1dd; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; padding: 30px 0 40px; border-bottom: 2px solid rgba(0,180,216,0.3); margin-bottom: 40px; }
+        h1 { font-size: 2.2rem; color: #48cae4; margin-bottom: 10px; }
+        .subtitle { font-size: 1rem; color: #90e0ef; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        .card { background: rgba(13, 27, 42, 0.8); border: 1px solid rgba(0,180,216,0.3); border-radius: 12px; padding: 25px; }
+        .card h2 { font-size: 1.3rem; margin-bottom: 20px; color: #00b4d8; border-bottom: 1px solid rgba(0,180,216,0.3); padding-bottom: 10px; }
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+        .btn-primary { background: #00b4d8; color: white; }
+        .btn-primary:hover { background: #0077b6; }
+        .btn-success { background: #00ff88; color: #0d1b2a; }
+        .results { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 6px; margin-top: 15px; }
+        .characteristic { padding: 12px; background: rgba(0,180,216,0.1); border-left: 3px solid #00b4d8; margin-bottom: 10px; border-radius: 4px; }
+        .characteristic-label { font-weight: 600; color: #00ff88; }
+        .characteristic-value { color: #90e0ef; margin-top: 5px; }
+        #video-container { width: 100%; background: #1b263b; border-radius: 8px; overflow: hidden; margin-bottom: 15px; min-height: 300px; }
+        video { width: 100%; height: auto; display: block; }
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .stat-item { background: rgba(0,180,216,0.1); padding: 15px; border-radius: 6px; text-align: center; border: 1px solid #00b4d8; }
+        .stat-value { font-size: 1.8rem; color: #00ff88; font-weight: bold; }
+        .stat-label { font-size: 0.9rem; color: #90e0ef; margin-top: 5px; }
+        .full-width { grid-column: 1 / -1; }
+        .alert { padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+        .alert-info { background: rgba(0,180,216,0.2); border-left: 3px solid #00b4d8; color: #48cae4; }
+        .alert-success { background: rgba(0,255,136,0.2); border-left: 3px solid #00ff88; color: #00ff88; }
+        .alert-warning { background: rgba(243,156,18,0.2); border-left: 3px solid #f39c12; color: #f39c12; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 Análisis Biométrico Facial</h1>
+            <p class="subtitle">Extracción y Verificación de Patrones Faciales</p>
+        </header>
+
+        <div class="grid">
+            <!-- Sección de Captura -->
+            <div class="card">
+                <h2>📹 Captura de Rostro</h2>
+                <div id="video-container">
+                    <video id="video" autoplay playsinline muted></video>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="capture-btn">📸 Capturar</button>
+                    <button class="btn btn-primary" id="analyze-btn">🔍 Analizar</button>
+                </div>
+                <div class="results" id="capture-status">Captura pendiente...</div>
+            </div>
+
+            <!-- Análisis de Rostros Registrados -->
+            <div class="card">
+                <h2>👥 Rostros Registrados</h2>
+                <div class="controls">
+                    <button class="btn btn-primary" id="load-faces-btn">📋 Cargar Rostros</button>
+                </div>
+                <div class="results" id="faces-list">
+                    Cargando rostros...
+                </div>
+            </div>
+
+            <!-- Características Detectadas -->
+            <div class="card full-width">
+                <h2>🎯 Características Detectadas</h2>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="confidence-value">0%</div>
+                        <div class="stat-label">Confianza de Detección</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="quality-value">0%</div>
+                        <div class="stat-label">Calidad de Imagen</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">68</div>
+                        <div class="stat-label">Puntos Faciales</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">128</div>
+                        <div class="stat-label">Dimensiones Vector</div>
+                    </div>
+                </div>
+
+                <div class="results" style="margin-top: 20px;">
+                    <div id="characteristics-display">
+                        Realice una captura para analizar características
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparación -->
+            <div class="card full-width">
+                <h2>⚖️ Comparación Biométrica</h2>
+                <div class="alert alert-info">
+                    <strong>ℹ️ Información:</strong> Capture un rostro para comparar con los registrados en la base de datos
+                </div>
+                <div class="results" id="comparison-results">
+                    Esperando captura...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let video, canvas;
+        let mediaStream = null;
+        let currentCapture = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        function initApp() {
+            video = document.getElementById('video');
+            canvas = document.getElementById('canvas');
+            
+            initCamera();
+            setupButtons();
+            loadFacesList();
+        }
+
+        async function initCamera() {
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                
+                video.srcObject = mediaStream;
+                
+                video.onloadedmetadata = () => {
+                    console.log('✓ Cámara inicializada');
+                    updateStatus('✓ Cámara lista', 'success');
+                };
+            } catch (error) {
+                updateStatus('❌ Error de cámara: ' + error.message, 'warning');
+            }
+        }
+
+        function setupButtons() {
+            document.getElementById('capture-btn').onclick = captureFrame;
+            document.getElementById('analyze-btn').onclick = analyzeCapture;
+            document.getElementById('load-faces-btn').onclick = loadFacesList;
+        }
+
+        function captureFrame() {
+            if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+                alert('Cámara no lista');
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            currentCapture = canvas.toDataURL('image/jpeg', 0.95);
+            document.getElementById('capture-status').innerHTML = 
+                '<div class="alert alert-success">✓ Imagen capturada (' + 
+                canvas.width + 'x' + canvas.height + 'px)</div>';
+        }
+
+        async function analyzeCapture() {
+            if (!currentCapture) {
+                alert('Primero capture una imagen');
+                return;
+            }
+
+            try {
+                updateStatus('Analizando...');
+                
+                const response = await fetch(API_BASE + '/analyze-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: currentCapture })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Actualizar estadísticas
+                    document.getElementById('confidence-value').textContent = 
+                        data.confidence.toFixed(1) + '%';
+                    document.getElementById('quality-value').textContent = 
+                        data.image_quality.toFixed(0) + '%';
+
+                    // Mostrar características
+                    let charHtml = '';
+                    for (let [key, value] of Object.entries(data.characteristics)) {
+                        charHtml += `
+                            <div class="characteristic">
+                                <div class="characteristic-label">${key.replace(/_/g, ' ').toUpperCase()}</div>
+                                <div class="characteristic-value">${value}</div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('characteristics-display').innerHTML = charHtml;
+
+                    // Comparar con registrados
+                    await compareWithRegistered();
+                    
+                    updateStatus('✓ Análisis completado', 'success');
+                } else {
+                    updateStatus('Error: ' + data.error, 'warning');
+                }
+            } catch (error) {
+                updateStatus('Error: ' + error.message, 'warning');
+            }
+        }
+
+        async function compareWithRegistered() {
+            try {
+                const response = await fetch(API_BASE + '/recognize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: currentCapture })
+                });
+
+                const data = response.json().then(d => {
+                    if (d.match) {
+                        document.getElementById('comparison-results').innerHTML = `
+                            <div class="alert alert-success">
+                                <strong>✅ COINCIDENCIA ENCONTRADA</strong><br>
+                                Persona: ${d.name}<br>
+                                Similitud: ${d.score.toFixed(1)}%<br>
+                                Confianza: ${d.confidence.toFixed(1)}%
+                            </div>
+                        `;
+                    } else {
+                        document.getElementById('comparison-results').innerHTML = `
+                            <div class="alert alert-warning">
+                                <strong>⚠️ SIN COINCIDENCIA</strong><br>
+                                Similitud máxima: ${d.score.toFixed(1)}%<br>
+                                Motivo: ${d.reason || 'No supera umbral mínimo'}
+                            </div>
+                        `;
+                    }
+                });
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadFacesList() {
+            try {
+                const response = await fetch(API_BASE + '/list-faces');
+                const data = await response.json();
+
+                if (data.success && data.faces.length > 0) {
+                    let html = '';
+                    for (const face of data.faces) {
+                        html += `
+                            <div style="padding:10px; background:rgba(0,180,216,0.1); border-left:3px solid #00b4d8; margin-bottom:8px; border-radius:4px; cursor:pointer;" onclick="viewBiometric('${face}')">
+                                👤 <strong>${face}</strong>
+                                <div style="font-size:0.9rem; color:#90e0ef; margin-top:5px;">Haz clic para ver análisis</div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('faces-list').innerHTML = html;
+                } else {
+                    document.getElementById('faces-list').innerHTML = 
+                        '<div class="alert alert-info">No hay rostros registrados</div>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function viewBiometric(name) {
+            try {
+                const response = await fetch(API_BASE + '/biometric-analysis/' + encodeURIComponent(name));
+                const data = await response.json();
+
+                if (data.success) {
+                    let charHtml = `
+                        <div class="alert alert-success">
+                            <strong>📊 Análisis de: ${name}</strong><br>
+                            Confianza: ${data.confidence.toFixed(1)}%<br>
+                            Calidad: ${data.image_quality.toFixed(0)}%
+                        </div>
+                    `;
+                    
+                    for (let [key, value] of Object.entries(data.characteristics)) {
+                        charHtml += `
+                            <div class="characteristic">
+                                <div class="characteristic-label">${key.replace(/_/g, ' ').toUpperCase()}</div>
+                                <div class="characteristic-value">${value}</div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('characteristics-display').innerHTML = charHtml;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function updateStatus(msg, type = 'info') {
+            console.log(msg);
+        }
+
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

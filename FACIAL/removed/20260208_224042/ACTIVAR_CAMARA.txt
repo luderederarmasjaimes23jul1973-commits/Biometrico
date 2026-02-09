@@ -1,0 +1,181 @@
+═══════════════════════════════════════════════════════════════════════════════
+             ACTIVAR CÁMARA WEB - GUÍA DE SOLUCIÓN
+═══════════════════════════════════════════════════════════════════════════════
+
+❌ PROBLEMA: La cámara web no se activa en la página
+
+✅ SOLUCIONES:
+
+1️⃣ VERIFICAR PERMISOS DE CÁMARA
+──────────────────────────────────────────────────────────────────────────────
+
+GOOGLE CHROME:
+  1. Click en 🔒 (candado) a la izquierda de la URL
+  2. Busca "Cámara" 
+  3. Si dice "Bloqueada" → Click en dropdown → "Permitir"
+  4. Si dice "Sin usar" → Click en dropdown → "Permitir"
+  5. Recarga la página (F5)
+
+MOZILLA FIREFOX:
+  1. Click en 🔒 (candado) a la izquierda de la URL
+  2. Busca "Cámara"
+  3. Si está bloqueada → Click en ⚙️ (engranaje)
+  4. Selecciona "Permitir"
+  5. Recarga la página (F5)
+
+MICROSOFT EDGE:
+  1. Click en 🔒 (candado) a la izquierda de la URL
+  2. En "Configuración avanzada" → "Permisos del sitio"
+  3. Busca "Cámara"
+  4. Cambia a "Permitir"
+  5. Recarga la página (F5)
+
+APPLE SAFARI:
+  1. Menú → Preferencias
+  2. Pestaña "Seguridad"
+  3. Sección "Cámara"
+  4. Marca "Permitir acceso a cámara"
+  5. Recarga la página (F5)
+
+
+2️⃣ VERIFICAR CONEXIÓN DE LA CÁMARA
+──────────────────────────────────────────────────────────────────────────────
+
+✓ La cámara debe estar conectada físicamente al puerto USB
+✓ Windows debe reconocer la cámara en:
+  Configuración → Dispositivos → Cámaras
+✓ La cámara no debe estar siendo usada por otra aplicación:
+  - Cierra Skype, Teams, OBS, Zoom, etc.
+  - Reinicia el navegador
+
+
+3️⃣ PROBAR LA CÁMARA EN WINDOWS
+──────────────────────────────────────────────────────────────────────────────
+
+1. Abre Configuración (⚙️)
+2. Dispositivos → Cámaras
+3. Busca tu cámara en la lista
+4. Si no aparece:
+   - Desconecta la cámara
+   - Espera 5 segundos
+   - Conecta nuevamente
+   - Reinicia Windows si es necesario
+
+
+4️⃣ DIAGNOSTICAR EN EL NAVEGADOR
+──────────────────────────────────────────────────────────────────────────────
+
+1. Presiona F12 (Developer Tools)
+2. Abre la pestaña "Consola"
+3. Busca mensajes de error rojo
+4. Verifica que diga:
+   ✓ "getUserMedia soportado"
+   ✓ "Permiso de cámara concedido"
+   ✓ "Resolución: 1280x720" (o similar)
+
+
+5️⃣ MENSAJES DE ERROR Y SOLUCIONES
+──────────────────────────────────────────────────────────────────────────────
+
+ERROR: "Permiso de cámara DENEGADO"
+SOLUCIÓN: Sigue pasos en sección 1️⃣ (Permisos de Navegador)
+
+ERROR: "NO se encontró cámara"
+SOLUCIÓN: Verifica la cámara está conectada (sección 3️⃣)
+
+ERROR: "Cámara está siendo usada"
+SOLUCIÓN: Cierra otras aplicaciones que usen cámara
+  - Zoom, Skype, Teams, OBS, etc.
+  - Reinicia el navegador
+
+ERROR: "getUserMedia no soportado"
+SOLUCIÓN: Tu navegador es muy antiguo
+  - Actualiza a una versión reciente
+  - Usa Chrome, Firefox, Edge o Safari
+
+
+6️⃣ PRUEBA RÁPIDA
+──────────────────────────────────────────────────────────────────────────────
+
+1. Abre: http://localhost:8080
+2. Debería mostrar:
+   ✓ Status bar verde "Sistema listo"
+   ✓ "Cámara ACTIVA" en verde
+   ✓ Video en vivo en la pantalla
+3. Si ves video → ¡FUNCIONA!
+4. Si ves X rojo → sigue solución de arriba
+
+
+7️⃣ REINICIO COMPLETO (Si nada funciona)
+──────────────────────────────────────────────────────────────────────────────
+
+1. Cierra navegador completamente
+2. Desconecta la cámara
+3. Espera 10 segundos
+4. Conecta la cámara
+5. Abre navegador fresco
+6. Abre: http://localhost:8080
+7. Permite permisos cuando pregunte
+
+
+8️⃣ NAVEGADORES RECOMENDADOS
+──────────────────────────────────────────────────────────────────────────────
+
+✅ MEJOR COMPATIBILIDAD:
+   1. Google Chrome (versión 53+)
+   2. Mozilla Firefox (versión 55+)
+   3. Microsoft Edge (versión 79+)
+
+⚠️ LIMITADO:
+   - Safari (solo macOS 10.15+)
+   - Opera (compatible pero menos probado)
+
+❌ NO COMPATIBLE:
+   - Internet Explorer
+   - Navegadores antiguos
+
+
+9️⃣ CONTACTO Y LOGS
+──────────────────────────────────────────────────────────────────────────────
+
+Revisar logs para diagnóstico:
+  • Consola de navegador (F12)
+  • web_server.log (en carpeta del servidor)
+  • Buscar mensajes con prefijo 📷
+
+Información útil en logs:
+  • Tipo de navegador detectado
+  • Estado de getUserMedia
+  • Resolución de video
+  • Errores específicos
+
+
+🔟 CONTACTO TÉCNICO
+──────────────────────────────────────────────────────────────────────────────
+
+Si problema persiste:
+1. Anota el error exacto de la consola (F12)
+2. Toma screenshot del error
+3. Verifica que:
+   ✓ Windows esté actualizado
+   ✓ Drivers de cámara estén actualizados
+   ✓ Navegador esté actualizado
+   ✓ USB esté funcionando correctamente
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+CHECKLIST ANTES DE REPORTAR PROBLEMA:
+
+☐ Permiso de cámara permitido en navegador
+☐ Cámara conectada físicamente
+☐ Cámara visible en Configuración de Windows
+☐ Otras aplicaciones con cámara cerradas
+☐ Navegador actualizado
+☐ Windows actualizado
+☐ Recargué la página (Ctrl+F5 - forzado)
+☐ Cerré y reabrí navegador
+☐ Revisé consola del navegador (F12)
+
+
+═══════════════════════════════════════════════════════════════════════════════

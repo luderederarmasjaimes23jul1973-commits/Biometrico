@@ -1,0 +1,48 @@
+{
+  "api_status": {
+    "ok": true,
+    "status": {
+      "mode": "lite",
+      "status": "online",
+      "timestamp": "2026-02-08T23:02:10.658154",
+      "version": "2.0"
+    }
+  },
+  "root": {
+    "ok": true,
+    "code": 200,
+    "sample_start": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DERMALOG Face Recognition</title>\n    <style>\n"
+  },
+  "logs": {
+    "web_server.log": {
+      "exists": true,
+      "size": 0,
+      "mtime": 1770604984.7069776,
+      "tail": ""
+    },
+    "facial_recognition.log": {
+      "exists": true,
+      "size": 9735,
+      "mtime": 1770605042.9517517,
+      "tail": "2026-02-08 21:44:02,902 - __main__ - INFO - \nServidor inici�ndose en http://127.0.0.1:8080\n2026-02-08 21:44:02,902 - __main__ - INFO -    Presione Ctrl+C para detener\n\n2026-02-08 21:44:02,942 - werkzeug - WARNING -  * Debugger is active!\n2026-02-08 21:44:02,951 - werkzeug - INFO -  * Debugger PIN: 127-275-579\n2026-02-08 21:44:02,896 - application - INFO - DERMALOG Face SDK - Informaci�n del Sistema\n2026-02-08 21:44:02,897 - application - INFO - ============================================================\n2026-02-08 21:44:02,897 - application - INFO - ImageExchange: Unknown\n2026-02-08 21:44:02,898 - application - INFO - FaceDetection: Unknown\n2026-02-08 21:44:02,898 - application - INFO - FaceRecognition: Unknown\n2026-02-08 21:44:02,898 - application - INFO - ============================================================\n2026-02-08 21:44:02,900 - database_manager - INFO - Base de datos cargada: 8 rostros registrados\n2026-02-08 21:44:02,901 - __main__ - INFO - Sistema de reconocimiento inicializado\n2026-02-08 21:44:02,902 - __main__ - INFO - \nServidor inici�ndose en http://127.0.0.1:8080\n2026-02-08 21:44:02,902 - __main__ - INFO -    Presione Ctrl+C para detener\n\n2026-02-08 21:44:02,942 - werkzeug - WARNING -  * Debugger is active!\n2026-02-08 21:44:02,951 - werkzeug - INFO -  * Debugger PIN: 127-275-579"
+    }
+  },
+  "logs_dir_exists": true,
+  "backup_zip": {
+    "exists": true,
+    "size": 43978
+  },
+  "removed_dir": {
+    "exists": true,
+    "files_count": 15
+  },
+  "deps": {
+    "flask": true,
+    "flask_cors": true,
+    "PIL": true
+  },
+  "clean_temps": {
+    "ran": false,
+    "error": "name '__file__' is not defined"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "LUDER": {
+    "name": "LUDER",
+    "image_path": "data/faces/LUDER.jpg",
+    "registered_date": "2026-02-08T10:41:37.613337",
+    "status": "registered"
+  },
+  "LUDER1": {
+    "name": "LUDER1",
+    "image_path": "data/faces/LUDER1.jpg",
+    "registered_date": "2026-02-08T11:07:17.925160",
+    "status": "registered"
+  }
+}
